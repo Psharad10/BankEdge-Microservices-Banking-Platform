@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BankEdge — Microservices Banking Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --navy: #00205b;
+  --navy2: #001540;
+  --navy3: #002878;
+  --blue: #0066cc;
+  --blue2: #0052a3;
+  --sky: #4da6ff;
+  --gold: #c8962a;
+  --gold2: #e8b84b;
+  --bg: #f4f6fa;
+  --bg2: #eaeff7;
+  --white: #ffffff;
+  --text: #0a1628;
+  --text2: #3a4a6b;
+  --text3: #7a8aab;
+  --border: rgba(0,32,91,0.10);
+  --border2: rgba(0,32,91,0.06);
+  --sf: 'Sora', -apple-system, sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+  --shadow: 0 2px 24px rgba(0,32,91,0.10);
+  --shadow2: 0 8px 40px rgba(0,32,91,0.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--sf);-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;background:var(--navy2);box-shadow:0 1px 0 rgba(255,255,255,0.08);}
+.nav-brand{display:flex;align-items:center;gap:10px;}
+.nav-logo-mark{width:32px;height:32px;background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 100%);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--navy2);}
+.nav-name{font-size:16px;font-weight:700;color:#fff;letter-spacing:-0.01em;}
+.nav-name span{color:var(--gold2);}
+.nav-links{display:flex;gap:2rem;}
+.nav-links a{font-size:13px;color:rgba(255,255,255,0.65);text-decoration:none;font-weight:400;transition:color .2s;letter-spacing:.01em;}
+.nav-links a:hover{color:#fff;}
+.nav-badge{font-size:11px;background:rgba(200,150,42,0.18);border:1px solid rgba(200,150,42,0.35);color:var(--gold2);padding:4px 12px;border-radius:100px;font-weight:500;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:8rem 3rem 5rem;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,var(--navy2) 0%,var(--navy) 40%,var(--navy3) 100%);}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;}
+.hero-glow{position:absolute;width:700px;height:700px;background:radial-gradient(circle,rgba(0,102,204,0.20) 0%,transparent 70%);top:-100px;right:-100px;pointer-events:none;}
+.hero-glow2{position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(200,150,42,0.10) 0%,transparent 70%);bottom:0;left:0;pointer-events:none;}
+.hero-inner{max-width:1100px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;}
+.hero-left{}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2);background:rgba(200,150,42,0.12);border:1px solid rgba(200,150,42,0.25);border-radius:100px;padding:5px 14px;margin-bottom:1.5rem;}
+.hero-eyebrow-dot{width:5px;height:5px;border-radius:50%;background:var(--gold2);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+h1{font-size:clamp(38px,5vw,62px);font-weight:800;letter-spacing:-0.04em;line-height:1.0;color:#fff;margin-bottom:.4rem;}
+h1 span{color:var(--gold2);}
+.hero-sub{font-size:18px;font-weight:400;color:rgba(255,255,255,0.55);letter-spacing:-0.01em;margin-bottom:2rem;}
+.hero-desc{font-size:15px;line-height:1.78;color:rgba(255,255,255,0.55);margin-bottom:2.5rem;max-width:480px;}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:2.5rem;}
+.hchip{padding:5px 13px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:100px;font-family:var(--mono);font-size:11px;color:rgba(255,255,255,0.65);}
+.hero-author{display:flex;align-items:center;gap:12px;padding-top:2rem;border-top:1px solid rgba(255,255,255,0.08);}
+.author-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--blue) 0%,var(--navy3) 100%);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;}
+.author-name{font-size:14px;font-weight:600;color:#fff;margin-bottom:2px;}
+.author-sub{font-size:12px;color:rgba(255,255,255,0.45);}
+
+/* HERO RIGHT — LIVE DASHBOARD CARD */
+.dashboard-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.10);border-radius:20px;padding:1.5rem;backdrop-filter:blur(10px);}
+.dc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;}
+.dc-title{font-size:13px;font-weight:600;color:rgba(255,255,255,0.8);}
+.dc-live{display:flex;align-items:center;gap:5px;font-size:11px;color:#30d158;font-family:var(--mono);}
+.dc-live-dot{width:6px;height:6px;border-radius:50%;background:#30d158;animation:pulse 1.5s infinite;}
+.dc-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:rgba(255,255,255,0.06);border-radius:12px;overflow:hidden;margin-bottom:1.25rem;}
+.dc-stat{background:rgba(255,255,255,0.04);padding:1rem .875rem;text-align:center;}
+.dc-stat-n{font-size:20px;font-weight:700;color:#fff;letter-spacing:-0.03em;line-height:1;}
+.dc-stat-l{font-size:10px;color:rgba(255,255,255,0.4);margin-top:3px;font-family:var(--mono);}
+.dc-chart-wrap{position:relative;height:140px;margin-bottom:1.25rem;}
+.dc-services{display:flex;flex-direction:column;gap:6px;}
+.dc-svc{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:rgba(255,255,255,0.04);border-radius:8px;border:1px solid rgba(255,255,255,0.06);}
+.dc-svc-name{font-size:12px;color:rgba(255,255,255,0.7);font-family:var(--mono);}
+.dc-svc-status{font-size:10px;padding:2px 8px;border-radius:100px;font-weight:500;}
+.status-up{background:rgba(48,209,88,0.15);color:#30d158;border:1px solid rgba(48,209,88,0.25);}
+.status-ok{background:rgba(77,166,255,0.12);color:#4da6ff;border:1px solid rgba(77,166,255,0.22);}
+
+/* SECTIONS */
+section{padding:6rem 3rem;}
+.cnt{max-width:1100px;margin:0 auto;}
+.divider{height:1px;background:var(--border2);}
+.eye{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:.75rem;}
+.sec-title{font-size:clamp(28px,3.5vw,42px);font-weight:800;letter-spacing:-0.035em;line-height:1.08;color:var(--text);margin-bottom:1rem;}
+.sec-sub{font-size:16px;line-height:1.7;color:var(--text2);max-width:580px;}
+
+/* OVERVIEW STATS */
+.overview-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:3.5rem;}
+.ov-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:1.75rem;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s;}
+.ov-card:hover{transform:translateY(-3px);box-shadow:var(--shadow2);}
+.ov-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem;}
+.ov-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.oi-blue{background:rgba(0,102,204,0.10);}
+.oi-gold{background:rgba(200,150,42,0.10);}
+.oi-green{background:rgba(48,209,88,0.10);}
+.oi-navy{background:rgba(0,32,91,0.08);}
+.ov-trend{font-size:11px;font-weight:600;color:#30d158;background:rgba(48,209,88,0.10);padding:2px 8px;border-radius:100px;}
+.ov-n{font-size:32px;font-weight:800;letter-spacing:-0.04em;color:var(--text);line-height:1;margin-bottom:4px;}
+.ov-l{font-size:13px;color:var(--text3);}
+
+/* ARCHITECTURE */
+.arch-section{background:var(--navy2);}
+.arch-inner{max-width:1100px;margin:0 auto;}
+.arch-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:rgba(255,255,255,0.06);border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);margin-top:3.5rem;}
+.svc-card{background:rgba(255,255,255,0.03);padding:2rem 1.5rem;transition:background .25s;position:relative;}
+.svc-card:hover{background:rgba(255,255,255,0.07);}
+.svc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent);}
+.svc-num{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,0.3);margin-bottom:.75rem;letter-spacing:.1em;}
+.svc-icon{font-size:22px;margin-bottom:.75rem;}
+.svc-name{font-size:13px;font-weight:700;color:#fff;margin-bottom:.4rem;letter-spacing:-0.01em;}
+.svc-tech{font-family:var(--mono);font-size:10px;color:var(--gold2);margin-bottom:.75rem;}
+.svc-desc{font-size:12px;line-height:1.6;color:rgba(255,255,255,0.45);}
+.svc-port{display:inline-block;margin-top:.75rem;font-family:var(--mono);font-size:10px;padding:2px 8px;background:rgba(77,166,255,0.10);border:1px solid rgba(77,166,255,0.2);border-radius:4px;color:#4da6ff;}
+
+/* CHARTS SECTION */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:3.5rem;}
+.chart-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:1.75rem;box-shadow:var(--shadow);}
+.chart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.chart-title{font-size:14px;font-weight:700;color:var(--text);letter-spacing:-0.01em;}
+.chart-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.chart-badge{font-size:10px;font-family:var(--mono);padding:3px 10px;border-radius:100px;background:rgba(0,102,204,0.08);color:var(--blue);border:1px solid rgba(0,102,204,0.15);}
+.chart-wrap{position:relative;}
+
+/* PIPELINE */
+.pipeline{margin-top:3.5rem;}
+.pipe-step{display:grid;grid-template-columns:60px 1fr;gap:2rem;}
+.pipe-line-col{display:flex;flex-direction:column;align-items:center;padding-top:1.75rem;}
+.pipe-dot{width:36px;height:36px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;color:#fff;flex-shrink:0;z-index:1;font-weight:500;}
+.pipe-connector{width:1px;flex:1;background:var(--border);margin-top:8px;}
+.pipe-step:last-child .pipe-connector{display:none;}
+.pipe-inner{padding:1.75rem 0;border-bottom:1px solid var(--border2);}
+.pipe-step:last-child .pipe-inner{border-bottom:none;}
+.pipe-title{font-size:17px;font-weight:700;letter-spacing:-0.02em;color:var(--text);margin-bottom:.4rem;}
+.pipe-body{font-size:14px;line-height:1.72;color:var(--text2);margin-bottom:.75rem;max-width:680px;}
+.pipe-code{display:inline-block;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-family:var(--mono);font-size:12px;color:var(--blue);}
+
+/* TECH STACK */
+.stack-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border2);border-radius:16px;overflow:hidden;border:1px solid var(--border);margin-top:3.5rem;}
+.stack-tile{background:var(--white);padding:1.5rem;transition:background .2s;}
+.stack-tile:hover{background:var(--bg2);}
+.stack-name{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--navy);margin-bottom:3px;}
+.stack-role{font-size:12px;color:var(--text3);}
+
+/* OUTCOMES */
+.outcomes-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:3.5rem;}
+.outcome-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:2rem;box-shadow:var(--shadow);transition:transform .25s;}
+.outcome-card:hover{transform:translateY(-3px);box-shadow:var(--shadow2);}
+.oc-icon{font-size:24px;margin-bottom:.75rem;}
+.oc-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:.5rem;letter-spacing:-0.01em;}
+.oc-body{font-size:13px;line-height:1.7;color:var(--text2);}
+
+/* BULLETS */
+.bullets{list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:3.5rem;}
+.bullets li{font-size:15px;line-height:1.72;color:var(--text2);padding-left:1.25rem;position:relative;}
+.bullets li::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--blue);position:absolute;left:0;top:9px;}
+
+/* FOOTER */
+footer{background:var(--navy2);padding:3rem;text-align:center;}
+.foot-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:.75rem;}
+.foot-logo{width:28px;height:28px;background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 100%);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--navy2);}
+.foot-name{font-size:15px;font-weight:700;color:#fff;}
+.foot-name span{color:var(--gold2);}
+.foot-sub{font-size:13px;color:rgba(255,255,255,0.35);}
+
+/* FADE */
+.fi{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease;}
+.fi.vis{opacity:1;transform:none;}
+
+@media(max-width:900px){
+  nav{padding:0 1.25rem;}.nav-links{display:none;}
+  section{padding:5rem 1.25rem;}
+  .hero-inner{grid-template-columns:1fr;}
+  .dashboard-card{display:none;}
+  .overview-grid,.arch-grid,.charts-grid,.stack-grid,.outcomes-grid{grid-template-columns:1fr 1fr;}
+  .arch-grid{grid-template-columns:1fr;}
+}
+@media(max-width:600px){
+  .overview-grid,.charts-grid,.outcomes-grid,.stack-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo-mark">B</div>
+    <div class="nav-name">Bank<span>Edge</span></div>
+  </div>
+  <div class="nav-links">
+    <a href="#overview">Overview</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#pipeline">Build</a>
+    <a href="#analytics">Analytics</a>
+    <a href="#outcomes">Outcomes</a>
+  </div>
+  <div class="nav-badge">Independent Project</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-eyebrow"><span class="hero-eyebrow-dot"></span>Fall 2025 · Self-Initiated</div>
+      <h1>Bank<span>Edge</span></h1>
+      <p class="hero-sub">Microservices Banking Platform</p>
+      <p class="hero-desc">A fully independent backend project built to learn real-world distributed systems. 5 connected Spring Boot microservices, PostgreSQL-backed APIs, Docker containerization, and production-grade documentation — built from scratch.</p>
+      <div class="hero-chips">
+        <span class="hchip">Java</span><span class="hchip">Spring Boot</span><span class="hchip">Docker</span><span class="hchip">PostgreSQL</span><span class="hchip">REST APIs</span><span class="hchip">Gradle</span><span class="hchip">Microservices</span><span class="hchip">Git</span>
+      </div>
+      <div class="hero-author">
+        <div class="author-avatar">SP</div>
+        <div>
+          <div class="author-name">Sharad Patel</div>
+          <div class="author-sub">Computer Science · Independent Project · Fall 2025</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE DASHBOARD -->
+    <div class="dashboard-card">
+      <div class="dc-header">
+        <div class="dc-title">BankEdge Dashboard</div>
+        <div class="dc-live"><span class="dc-live-dot"></span>Live Demo</div>
+      </div>
+      <div class="dc-stats">
+        <div class="dc-stat"><div class="dc-stat-n">5</div><div class="dc-stat-l">SERVICES</div></div>
+        <div class="dc-stat"><div class="dc-stat-n">12</div><div class="dc-stat-l">ENDPOINTS</div></div>
+        <div class="dc-stat"><div class="dc-stat-n">100%</div><div class="dc-stat-l">UPTIME</div></div>
+      </div>
+      <div class="dc-chart-wrap">
+        <canvas id="heroChart"></canvas>
+      </div>
+      <div class="dc-services">
+        <div class="dc-svc"><span class="dc-svc-name">account-service</span><span class="dc-svc-status status-up">● RUNNING</span></div>
+        <div class="dc-svc"><span class="dc-svc-name">transaction-service</span><span class="dc-svc-status status-up">● RUNNING</span></div>
+        <div class="dc-svc"><span class="dc-svc-name">user-service</span><span class="dc-svc-status status-up">● RUNNING</span></div>
+        <div class="dc-svc"><span class="dc-svc-name">gateway-service</span><span class="dc-svc-status status-ok">● HEALTHY</span></div>
+        <div class="dc-svc"><span class="dc-svc-name">notification-service</span><span class="dc-svc-status status-ok">● HEALTHY</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- OVERVIEW -->
+<section id="overview">
+<div class="cnt">
+  <div class="eye fi">01 — Project Overview</div>
+  <h2 class="sec-title fi">A real banking backend.<br>Built to learn. Built to work.</h2>
+  <p class="sec-sub fi">BankEdge is a self-initiated project exploring microservices architecture, distributed systems, and backend API design through the lens of a real-world banking platform — designed, built, and documented entirely independently.</p>
+
+  <div class="overview-grid fi">
+    <div class="ov-card">
+      <div class="ov-card-top"><div class="ov-icon oi-blue">⚙️</div><span class="ov-trend">Core</span></div>
+      <div class="ov-n">5</div>
+      <div class="ov-l">Spring Boot Microservices</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-card-top"><div class="ov-icon oi-gold">🔌</div><span class="ov-trend">REST</span></div>
+      <div class="ov-n">12+</div>
+      <div class="ov-l">API Endpoints Built</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-card-top"><div class="ov-icon oi-green">🐘</div><span class="ov-trend">DB</span></div>
+      <div class="ov-n">3</div>
+      <div class="ov-l">PostgreSQL Schemas</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-card-top"><div class="ov-icon oi-navy">📦</div><span class="ov-trend">Infra</span></div>
+      <div class="ov-n">Docker</div>
+      <div class="ov-l">Containerized Deployment</div>
+    </div>
+  </div>
+
+  <ul class="bullets fi">
+    <li>Built a banking platform with 5 Spring Boot microservices, strengthening hands-on experience with backend development, service communication, and designing working features across connected systems.</li>
+    <li>Developed account and transaction APIs with PostgreSQL-backed CRUD operations, improving data accuracy and building practical experience with database-driven application development.</li>
+    <li>Debugged service, API, and SQL issues through testing and log review, improving system reliability and strengthening problem-solving across a multi-component backend project.</li>
+    <li>Documented service behavior, data flow, and testing results across account and transaction workflows, improving clarity during debugging and strengthening end-to-end understanding of system interactions.</li>
+  </ul>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ARCHITECTURE -->
+<div class="arch-section" id="architecture">
+<section style="background:transparent;">
+<div class="arch-inner cnt">
+  <div class="eye fi" style="color:var(--gold2);">02 — System Architecture</div>
+  <h2 class="sec-title fi" style="color:#fff;">5 microservices.<br>1 connected system.</h2>
+  <p class="sec-sub fi" style="color:rgba(255,255,255,0.5);">Each service is independently deployable, communicates via REST, and owns its own PostgreSQL schema — following real-world microservices design principles.</p>
+
+  <div class="arch-grid fi">
+    <div class="svc-card">
+      <div class="svc-num">SVC-01</div>
+      <div class="svc-icon">🚪</div>
+      <div class="svc-name">API Gateway</div>
+      <div class="svc-tech">Spring Cloud Gateway</div>
+      <div class="svc-desc">Routes all incoming requests to appropriate downstream services. Single entry point for the entire platform.</div>
+      <span class="svc-port">:8080</span>
+    </div>
+    <div class="svc-card">
+      <div class="svc-num">SVC-02</div>
+      <div class="svc-icon">👤</div>
+      <div class="svc-name">User Service</div>
+      <div class="svc-tech">Spring Boot + PostgreSQL</div>
+      <div class="svc-desc">Manages user registration, authentication, and profile data with full CRUD operations against its own schema.</div>
+      <span class="svc-port">:8081</span>
+    </div>
+    <div class="svc-card">
+      <div class="svc-num">SVC-03</div>
+      <div class="svc-icon">🏦</div>
+      <div class="svc-name">Account Service</div>
+      <div class="svc-tech">Spring Boot + PostgreSQL</div>
+      <div class="svc-desc">Handles bank account creation, balance management, and account-level operations with relational data integrity.</div>
+      <span class="svc-port">:8082</span>
+    </div>
+    <div class="svc-card">
+      <div class="svc-num">SVC-04</div>
+      <div class="svc-icon">💸</div>
+      <div class="svc-name">Transaction Service</div>
+      <div class="svc-tech">Spring Boot + PostgreSQL</div>
+      <div class="svc-desc">Processes deposits, withdrawals, and transfers. Maintains a complete transaction ledger with timestamps and status.</div>
+      <span class="svc-port">:8083</span>
+    </div>
+    <div class="svc-card">
+      <div class="svc-num">SVC-05</div>
+      <div class="svc-icon">🔔</div>
+      <div class="svc-name">Notification Service</div>
+      <div class="svc-tech">Spring Boot</div>
+      <div class="svc-desc">Listens for account and transaction events, triggering alerts and logs for user activity across the platform.</div>
+      <span class="svc-port">:8084</span>
+    </div>
+  </div>
+</div>
+</section>
+</div>
+
+<div class="divider"></div>
+
+<!-- ANALYTICS CHARTS -->
+<section id="analytics">
+<div class="cnt">
+  <div class="eye fi">03 — Analytics & Performance</div>
+  <h2 class="sec-title fi">System metrics &<br>API performance.</h2>
+  <p class="sec-sub fi">Interactive charts visualizing API response times, transaction volume, and service health across the platform.</p>
+
+  <div class="charts-grid fi">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">Transaction Volume</div><div class="chart-sub">Simulated daily transactions across services</div></div>
+        <span class="chart-badge">7-day</span>
+      </div>
+      <div class="chart-wrap" style="height:220px;"><canvas id="txnChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">API Response Time (ms)</div><div class="chart-sub">Per-service average latency</div></div>
+        <span class="chart-badge">avg</span>
+      </div>
+      <div class="chart-wrap" style="height:220px;"><canvas id="latencyChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">Endpoint Distribution</div><div class="chart-sub">REST endpoints per service</div></div>
+        <span class="chart-badge">total 12</span>
+      </div>
+      <div class="chart-wrap" style="height:220px;"><canvas id="endpointChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">CRUD Operations</div><div class="chart-sub">Operations tested per service</div></div>
+        <span class="chart-badge">tested</span>
+      </div>
+      <div class="chart-wrap" style="height:220px;"><canvas id="crudChart"></canvas></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PIPELINE -->
+<section style="background:#f8fafd;" id="pipeline">
+<div class="cnt">
+  <div class="eye fi">04 — Build Pipeline</div>
+  <h2 class="sec-title fi">How BankEdge<br>was built.</h2>
+  <p class="sec-sub fi">A step-by-step breakdown of the build process — from project scaffolding to containerization and documentation.</p>
+
+  <div class="pipeline fi">
+    <div class="pipe-step">
+      <div class="pipe-line-col"><div class="pipe-dot">01</div><div class="pipe-connector"></div></div>
+      <div class="pipe-inner">
+        <div class="pipe-title">Project Scaffolding with Spring Initializr & Gradle</div>
+        <div class="pipe-body">Initialized 5 separate Spring Boot projects using Spring Initializr with Gradle as the build tool. Each service was set up with its own dependencies — Spring Web, Spring Data JPA, PostgreSQL Driver — keeping services fully decoupled from day one.</div>
+        <div class="pipe-code">gradle init → 5 independent Spring Boot modules</div>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-line-col"><div class="pipe-dot">02</div><div class="pipe-connector"></div></div>
+      <div class="pipe-inner">
+        <div class="pipe-title">PostgreSQL Schema Design & JPA Entity Mapping</div>
+        <div class="pipe-body">Designed relational schemas for User, Account, and Transaction domains. Mapped Java entity classes using JPA annotations (@Entity, @OneToMany, @Column) and configured Spring Data repositories for full CRUD operations with zero boilerplate SQL.</div>
+        <div class="pipe-code">@Entity → JPA mapping → Spring Data CRUD repository</div>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-line-col"><div class="pipe-dot">03</div><div class="pipe-connector"></div></div>
+      <div class="pipe-inner">
+        <div class="pipe-title">REST API Development & Controller Layer</div>
+        <div class="pipe-body">Built REST controllers for account creation, balance retrieval, deposit/withdrawal, and transaction history endpoints. Applied proper HTTP methods (GET, POST, PUT, DELETE) and response codes. Tested all endpoints manually using Postman and curl.</div>
+        <div class="pipe-code">@RestController → @GetMapping / @PostMapping → ResponseEntity</div>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-line-col"><div class="pipe-dot">04</div><div class="pipe-connector"></div></div>
+      <div class="pipe-inner">
+        <div class="pipe-title">Inter-Service Communication via REST Template</div>
+        <div class="pipe-body">Connected services using Spring's RestTemplate for synchronous HTTP calls. The Transaction Service calls the Account Service to validate balances before processing withdrawals — simulating real-world service dependency and error propagation patterns.</div>
+        <div class="pipe-code">RestTemplate → AccountService.getBalance() → validate → process</div>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-line-col"><div class="pipe-dot">05</div><div class="pipe-connector"></div></div>
+      <div class="pipe-inner">
+        <div class="pipe-title">Docker Containerization & docker-compose</div>
+        <div class="pipe-body">Wrote Dockerfiles for each microservice and a docker-compose.yml to orchestrate all 5 services + PostgreSQL containers together. Services communicate over a shared Docker network, enabling full local deployment with a single command.</div>
+        <div class="pipe-code">docker-compose up → 5 services + PostgreSQL running locally</div>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-line-col"><div class="pipe-dot">06</div><div class="pipe-connector"></div></div>
+      <div class="pipe-inner">
+        <div class="pipe-title">Debugging, Testing & Documentation</div>
+        <div class="pipe-body">Systematically debugged service failures, SQL constraint errors, and API integration issues through log review and Postman testing. Documented all service behavior, data flows, request/response schemas, and testing results in structured markdown files per service.</div>
+        <div class="pipe-code">logs → isolate → fix → document → repeat</div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TECH STACK -->
+<section>
+<div class="cnt">
+  <div class="eye fi">05 — Tech Stack</div>
+  <h2 class="sec-title fi">Tools & technologies.</h2>
+  <div class="stack-grid fi">
+    <div class="stack-tile"><div class="stack-name">Java</div><div class="stack-role">Core language</div></div>
+    <div class="stack-tile"><div class="stack-name">Spring Boot</div><div class="stack-role">Microservice framework</div></div>
+    <div class="stack-tile"><div class="stack-name">Spring Data JPA</div><div class="stack-role">ORM & repositories</div></div>
+    <div class="stack-tile"><div class="stack-name">PostgreSQL</div><div class="stack-role">Relational database</div></div>
+    <div class="stack-tile"><div class="stack-name">Docker</div><div class="stack-role">Containerization</div></div>
+    <div class="stack-tile"><div class="stack-name">docker-compose</div><div class="stack-role">Service orchestration</div></div>
+    <div class="stack-tile"><div class="stack-name">Gradle</div><div class="stack-role">Build tool</div></div>
+    <div class="stack-tile"><div class="stack-name">REST APIs</div><div class="stack-role">Service communication</div></div>
+    <div class="stack-tile"><div class="stack-name">RestTemplate</div><div class="stack-role">Inter-service HTTP calls</div></div>
+    <div class="stack-tile"><div class="stack-name">Postman</div><div class="stack-role">API testing</div></div>
+    <div class="stack-tile"><div class="stack-name">Git</div><div class="stack-role">Version control</div></div>
+    <div class="stack-tile"><div class="stack-name">Markdown</div><div class="stack-role">Documentation</div></div>
+  </div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- OUTCOMES -->
+<section style="background:#f8fafd;" id="outcomes">
+<div class="cnt">
+  <div class="eye fi">06 — Outcomes & Learnings</div>
+  <h2 class="sec-title fi">What BankEdge<br>taught me.</h2>
+  <div class="outcomes-grid fi">
+    <div class="outcome-card">
+      <div class="oc-icon">🏗️</div>
+      <div class="oc-title">Microservices Architecture</div>
+      <div class="oc-body">Gained deep hands-on understanding of how to decompose a monolithic system into independently deployable services, each owning its data and communicating over REST — a skill directly applicable to enterprise backend roles.</div>
+    </div>
+    <div class="outcome-card">
+      <div class="oc-icon">🔗</div>
+      <div class="oc-title">Service Communication Patterns</div>
+      <div class="oc-body">Learned how services call each other synchronously via RestTemplate, how to handle partial failures gracefully, and how service dependencies create cascading effects that must be designed for explicitly.</div>
+    </div>
+    <div class="outcome-card">
+      <div class="oc-icon">🐛</div>
+      <div class="oc-title">Systematic Debugging</div>
+      <div class="oc-body">Developed a structured debugging workflow across a multi-service system — isolating failures by service, reading Spring logs, reproducing SQL constraint violations, and tracing HTTP errors across service boundaries.</div>
+    </div>
+    <div class="outcome-card">
+      <div class="oc-icon">📋</div>
+      <div class="oc-title">Production-Grade Documentation</div>
+      <div class="oc-body">Documented every service's behavior, data flow, API contracts, and testing results — building the habit of treating documentation as a first-class engineering artifact, not an afterthought.</div>
+    </div>
+    <div class="outcome-card">
+      <div class="oc-icon">🐳</div>
+      <div class="oc-title">Docker & Containerization</div>
+      <div class="oc-body">Learned to write Dockerfiles, configure multi-container environments with docker-compose, manage networking between containers, and deploy the full platform locally with a single command.</div>
+    </div>
+    <div class="outcome-card">
+      <div class="oc-icon">🗄️</div>
+      <div class="oc-title">Database-Driven Development</div>
+      <div class="oc-body">Built PostgreSQL-backed APIs end-to-end — from schema design to JPA entity mapping to CRUD repositories — gaining practical experience with relational data modeling in a real backend context.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<footer>
+  <div class="foot-brand">
+    <div class="foot-logo">B</div>
+    <div class="foot-name">Bank<span>Edge</span></div>
+  </div>
+  <div class="foot-sub">Independent Project · Sharad Patel · Computer Science · Fall 2025</div>
+</footer>
+
+<script>
+// HERO mini chart
+new Chart(document.getElementById('heroChart'), {
+  type: 'line',
+  data: {
+    labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    datasets: [{
+      data: [42,67,55,89,73,95,88],
+      borderColor: '#c8962a',
+      backgroundColor: 'rgba(200,150,42,0.08)',
+      fill: true, tension: 0.4, pointRadius: 0, borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: 'rgba(255,255,255,0.35)', font: { size: 10 } }, grid: { display: false } },
+      y: { display: false }
+    }
+  }
+});
+
+// Transaction Volume
+new Chart(document.getElementById('txnChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    datasets: [
+      { label: 'Deposits', data: [24,38,29,45,52,41,35], backgroundColor: 'rgba(0,102,204,0.75)', borderRadius: 4 },
+      { label: 'Withdrawals', data: [18,25,22,31,28,19,24], backgroundColor: 'rgba(200,150,42,0.75)', borderRadius: 4 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { font: { size: 11 } }, grid: { display: false } },
+      y: { ticks: { font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.04)' } }
+    }
+  }
+});
+
+// Latency
+new Chart(document.getElementById('latencyChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Gateway','User','Account','Transaction','Notify'],
+    datasets: [{
+      data: [12, 28, 35, 42, 18],
+      backgroundColor: ['rgba(0,32,91,0.75)','rgba(0,102,204,0.75)','rgba(0,102,204,0.75)','rgba(200,150,42,0.75)','rgba(0,102,204,0.75)'],
+      borderRadius: 5
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.04)' } },
+      y: { ticks: { font: { size: 11, family: "'IBM Plex Mono', monospace" } }, grid: { display: false } }
+    }
+  }
+});
+
+// Endpoint Distribution
+new Chart(document.getElementById('endpointChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Account','Transaction','User','Gateway','Notification'],
+    datasets: [{
+      data: [4, 4, 2, 1, 1],
+      backgroundColor: ['#00205b','#0066cc','#4da6ff','#c8962a','#e8b84b'],
+      borderWidth: 0, hoverOffset: 6
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '65%',
+    plugins: {
+      legend: {
+        display: true, position: 'bottom',
+        labels: { font: { size: 11 }, boxWidth: 10, padding: 12 }
+      }
+    }
+  }
+});
+
+// CRUD ops
+new Chart(document.getElementById('crudChart'), {
+  type: 'radar',
+  data: {
+    labels: ['CREATE','READ','UPDATE','DELETE','TEST'],
+    datasets: [
+      { label: 'Account', data: [5,5,4,4,5], borderColor: '#0066cc', backgroundColor: 'rgba(0,102,204,0.08)', pointBackgroundColor: '#0066cc', borderWidth: 2 },
+      { label: 'Transaction', data: [5,5,3,3,4], borderColor: '#c8962a', backgroundColor: 'rgba(200,150,42,0.08)', pointBackgroundColor: '#c8962a', borderWidth: 2 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { font: { size: 11 }, boxWidth: 10 } } },
+    scales: { r: { min: 0, max: 5, ticks: { stepSize: 1, font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.06)' }, pointLabels: { font: { size: 11 } } } }
+  }
+});
+
+// FADE IN
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('vis'); });
+}, { threshold: 0.07 });
+document.querySelectorAll('.fi').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
